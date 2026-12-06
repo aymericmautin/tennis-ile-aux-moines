@@ -284,9 +284,9 @@ body.mobile .sheet .foot{flex-direction:column;gap:4px;font-size:10px}
       <div class="sec-head">
         <h2 id="h-browse">Consulter une autre date</h2>
         <div class="browse">
-          <button class="btn" id="prev" aria-label="Semaine précédente">← 7 jours</button>
+          <button class="btn" id="prev" aria-label="5 jours précédents">← 5 jours</button>
           <input type="date" id="pick" aria-label="Choisir une date">
-          <button class="btn" id="nextw" aria-label="Semaine suivante">7 jours →</button>
+          <button class="btn" id="nextw" aria-label="5 jours suivants">5 jours →</button>
         </div>
       </div>
       <div class="grid-scroll"><table class="court" id="week"></table></div>
@@ -477,7 +477,7 @@ var weekStart = todayN();
 function renderGrids(){
   var t=todayN();
   document.getElementById("next").innerHTML = gridHTML(t,5);
-  document.getElementById("week").innerHTML = gridHTML(weekStart,7);
+  document.getElementById("week").innerHTML = gridHTML(weekStart,5);
   var pk=document.getElementById("pick"); var d=toDate(weekStart);
   pk.value = d.toISOString().slice(0,10);
   document.getElementById("todayline").textContent = "Nous sommes le "+fmtL(t)+(zonesOn(t).length?" · vacances zone"+(zonesOn(t).length>1?"s ":" ")+zonesOn(t).join(", "):"");
@@ -581,9 +581,9 @@ function openPrint(id, autoPrint){
 /* ---------- Événements ---------- */
 document.getElementById("years").onclick=function(e){ var b=e.target.closest("[data-y]"); if(!b) return; curYear=+b.dataset.y; renderYears(); renderVac(); };
 document.getElementById("vac").onclick=function(e){ var b=e.target.closest("[data-print]"); if(!b) return; openPrint(b.dataset.print, true); };
-document.getElementById("prev").onclick=function(){ weekStart=Math.max(ANCHOR,weekStart-7); renderGrids(); };
-document.getElementById("nextw").onclick=function(){ weekStart=Math.min(END-6,weekStart+7); renderGrids(); };
-document.getElementById("pick").onchange=function(e){ var v=e.target.value; if(!v) return; var a=v.split("-"); var n=D(+a[0],+a[1],+a[2]); weekStart=Math.min(END-6,Math.max(ANCHOR,n)); renderGrids(); };
+document.getElementById("prev").onclick=function(){ weekStart=Math.max(ANCHOR,weekStart-5); renderGrids(); };
+document.getElementById("nextw").onclick=function(){ weekStart=Math.min(END-4,weekStart+5); renderGrids(); };
+document.getElementById("pick").onchange=function(e){ var v=e.target.value; if(!v) return; var a=v.split("-"); var n=D(+a[0],+a[1],+a[2]); weekStart=Math.min(END-4,Math.max(ANCHOR,n)); renderGrids(); };
 var pk=document.getElementById("pick"); pk.min=toDate(ANCHOR).toISOString().slice(0,10); pk.max=toDate(END).toISOString().slice(0,10);
 
 if(MOBILE) document.body.classList.add("mobile");
