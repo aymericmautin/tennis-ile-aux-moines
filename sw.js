@@ -1,5 +1,5 @@
 /* Tennis de l'Île aux Moines — fonctionnement hors connexion */
-const VERSION = "tiam-v1";
+const VERSION = "tiam-v2";
 const CORE = ["/", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png", "/apple-touch-icon.png", "/favicon.svg"];
 
 self.addEventListener("install", e => {

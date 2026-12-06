@@ -309,6 +309,10 @@ body.preview #print{display:block;padding:16px}
 "use strict";
 var SITE = "https://tennis-ile-aux-moines.vercel.app/";
 var CAN_PRINT = /(netlify|vercel)\.app$/.test(location.hostname) || location.protocol === "file:";
+/* Téléphone ou tablette : on affiche le planning des vacances (« Voir »), sans impression. L'impression est réservée à l'ordinateur. */
+var UA = navigator.userAgent || "";
+var MOBILE = /Android|iPhone|iPad|iPod|Mobi/i.test(UA) || (/Macintosh/.test(UA) && navigator.maxTouchPoints > 1);
+var ACT = MOBILE ? "Voir" : "Imprimer";
 
 /* ---------- Familles ---------- */
 var FAM = {
@@ -501,8 +505,8 @@ function renderVac(){
   var t=todayN();
   var h = PERIODS.filter(function(p){ return p.sy===curYear; }).map(function(p){
     var title = p.label+" "+(typeof p.year==="number"?p.year:p.year);
-    var btn = CAN_PRINT ? '<button class="btn primary" id="pr-'+p.id+'" data-print="'+p.id+'">Imprimer</button>'
-                        : '<a class="btn primary" href="'+SITE+'#print-'+p.id+'" target="_blank" rel="noopener">Imprimer</a>';
+    var btn = CAN_PRINT ? '<button class="btn primary" id="pr-'+p.id+'" data-print="'+p.id+'">'+ACT+'</button>'
+                        : '<a class="btn primary" href="'+SITE+'#print-'+p.id+'" target="_blank" rel="noopener">'+ACT+'</a>';
     return '<div class="vrow'+(p.e<t?" past":"")+'"><div><h3>'+title+'</h3><div class="st'+(p.prev?" prev":"")+'">'+(p.prev?"Dates prévisionnelles":"Calendrier officiel")+'</div></div><div class="zl">'+zoneLine(p)+'</div>'+btn+'</div>';
   }).join("");
   document.getElementById("vac").innerHTML = h;
@@ -531,22 +535,34 @@ function sheetHTML(p, start, count, page, pages){
 function buildPrint(id){
   var p=PERIODS.filter(function(x){return x.id===id;})[0]; if(!p) return false;
   var N=p.e-p.s+1, pages=Math.ceil(N/16), per=Math.ceil(N/pages), h="";
-  h+='<div class="ptools"><button class="btn primary" id="doprint">Imprimer</button><button class="btn" id="back">Retour au planning</button></div>';
+  h+='<div class="ptools">'+(MOBILE?'':'<button class="btn primary" id="doprint">Imprimer</button>')+'<button class="btn" id="back">Retour au planning</button></div>';
   for(var i=0;i<pages;i++){ var st=p.s+i*per; h+=sheetHTML(p, st, Math.min(per, p.e-st+1), i+1, pages); }
   document.getElementById("print").innerHTML=h;
-  document.getElementById("doprint").onclick=function(){ window.print(); };
-  document.getElementById("back").onclick=function(){ document.body.classList.remove("preview"); try{ history.replaceState(null,"",location.pathname); }catch(_){} };
+  if(!MOBILE) document.getElementById("doprint").onclick=function(){ window.print(); };
+  document.getElementById("back").onclick=function(){ document.body.classList.remove("preview"); try{ history.replaceState(null,"",location.pathname); }catch(_){} window.scrollTo(0, backY); };
+  return true;
+}
+/* Affiche l'aperçu à l'écran (utile partout, indispensable sur mobile), puis lance l'impression si le navigateur la permet */
+var backY = 0;
+function openPrint(id, autoPrint){
+  if(!buildPrint(id)) return false;
+  backY = window.scrollY || 0;
+  document.body.classList.add("preview");
+  try{ history.replaceState(null,"","#print-"+id); }catch(_){}
+  window.scrollTo(0,0);
+  if(autoPrint && !MOBILE) window.print();
   return true;
 }
 
 /* ---------- Événements ---------- */
 document.getElementById("years").onclick=function(e){ var b=e.target.closest("[data-y]"); if(!b) return; curYear=+b.dataset.y; renderYears(); renderVac(); };
-document.getElementById("vac").onclick=function(e){ var b=e.target.closest("[data-print]"); if(!b) return; if(buildPrint(b.dataset.print)){ window.print(); } };
+document.getElementById("vac").onclick=function(e){ var b=e.target.closest("[data-print]"); if(!b) return; openPrint(b.dataset.print, true); };
 document.getElementById("prev").onclick=function(){ weekStart=Math.max(ANCHOR,weekStart-7); renderGrids(); };
 document.getElementById("nextw").onclick=function(){ weekStart=Math.min(END-6,weekStart+7); renderGrids(); };
 document.getElementById("pick").onchange=function(e){ var v=e.target.value; if(!v) return; var a=v.split("-"); var n=D(+a[0],+a[1],+a[2]); weekStart=Math.min(END-6,Math.max(ANCHOR,n)); renderGrids(); };
 var pk=document.getElementById("pick"); pk.min=toDate(ANCHOR).toISOString().slice(0,10); pk.max=toDate(END).toISOString().slice(0,10);
 
+if(MOBILE) document.getElementById("h-vac").textContent = "Vacances scolaires · voir le planning";
 renderChips(); renderContacts(); renderGrids(); renderYears(); renderVac();
 setInterval(renderGrids, 5*60*1000);
 
@@ -554,7 +570,7 @@ setInterval(renderGrids, 5*60*1000);
 var hmatch = location.hash.match(/^#print-(.+)$/);
 if(hmatch && buildPrint(decodeURIComponent(hmatch[1]))){
   document.body.classList.add("preview");
-  if(CAN_PRINT) setTimeout(function(){ (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(function(){ window.print(); }); }, 400);
+  if(CAN_PRINT && !MOBILE) setTimeout(function(){ (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(function(){ window.print(); }); }, 400);
 }
 /* ---------- Appli (PWA) ---------- */
 var IS_SITE = /vercel\.app$/.test(location.hostname);
