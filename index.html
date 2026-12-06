@@ -179,7 +179,7 @@ body.preview #print{display:block;padding:16px}
 .ptools{display:flex;gap:8px;justify-content:center;margin:-16px -16px 16px;padding:10px 16px;flex-wrap:wrap;position:sticky;top:0;z-index:5;background:var(--bg,#F8F1EA);box-shadow:0 1px 0 var(--line)}
 /* Téléphone : une semaine par feuille, noms lisibles, colonne des heures fixe pendant le défilement */
 body.mobile.preview #print{padding:16px 6px}
-body.mobile .ptools{margin:-16px -6px 12px}
+body.mobile .ptools{margin:-16px -6px 12px;z-index:11;padding:calc(env(safe-area-inset-top,0px) + 44px) 16px 14px}
 body.mobile .ptools .btn{font-size:16px;padding:10px 18px}
 body.mobile .sheet{width:auto;padding:10px 6px;margin-bottom:14px;overflow:visible}
 body.mobile .tscroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
